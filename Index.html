@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Four Friends — The Adventure</title>
+<style>
+:root{--glass:#101827d9;--line:#ffffff35;--gold:#ffd166}*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8cc9ed;font-family:system-ui,Arial,sans-serif;touch-action:none}
+canvas{display:block}#world{position:fixed;inset:0}
+.panel{background:var(--glass);border:1px solid var(--line);border-radius:15px;color:#fff;padding:9px 12px;backdrop-filter:blur(10px);box-shadow:0 5px 18px #0003}
+#hud{position:fixed;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;gap:7px;pointer-events:none}
+#gameTitle{font-weight:950;letter-spacing:.6px;font-size:13px}#mission{font-size:11px;color:#dbeafe;margin-top:2px}
+#location{text-align:right;font-size:12px;font-weight:850}#stats{text-align:right;color:#fcd34d;font-size:11px;margin-top:2px}
+#notice{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:#111827ed;color:white;border:1px solid #ffffff33;border-radius:13px;padding:9px 14px;font-size:12px;text-align:center;max-width:90%;opacity:0;transition:opacity .2s;pointer-events:none}
+#bottom{position:fixed;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#joy{width:112px;height:112px;border-radius:50%;background:#1018278a;border:2px solid #ffffff88;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:44px;height:44px;border-radius:50%;background:#f8faf0e8;border:2px solid white;left:32px;top:32px;box-shadow:0 3px 10px #0005}
+#buttons{display:flex;gap:6px;pointer-events:auto;align-items:end}.act{min-width:58px;height:59px;border:1px solid #ffffff66;border-radius:15px;background:#101827e8;color:white;font-size:10px;font-weight:850;padding:5px 6px}.act strong{display:block;font-size:19px;margin-bottom:1px}
+#hint{position:fixed;bottom:130px;left:50%;transform:translateX(-50%);background:#101827b9;color:white;border-radius:9px;padding:6px 10px;font-size:10px;white-space:nowrap;pointer-events:none}
+#modal{position:fixed;inset:0;background:#07111ddd;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5;overflow:auto}
+.card{width:min(520px,100%);max-height:94%;overflow:auto;background:#f8fafc;color:#101827;border-radius:23px;padding:20px;box-shadow:0 22px 70px #0009}
+.eyebrow{color:#2563eb;font-size:11px;font-weight:950;letter-spacing:1.4px}.card h1{font-size:29px;line-height:1;margin:6px 0 8px}.desc{font-size:13px;line-height:1.5;color:#475569}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.pick{border:2px solid #cbd5e1;background:white;border-radius:14px;padding:10px;text-align:left;font-weight:850;color:#0f172a}
+.pick.on{border-color:#2563eb;background:#eff6ff}.avatar{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;margin-right:7px;color:white;font-size:17px;vertical-align:middle}
+#start{width:100%;border:0;border-radius:14px;background:#2563eb;color:white;font-weight:950;font-size:16px;padding:14px}
+#missionList{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.chip{background:#e2e8f0;border-radius:30px;padding:6px 9px;font-size:11px;font-weight:750}
+#finish{display:none;position:fixed;inset:0;background:#06101ac9;z-index:4;align-items:center;justify-content:center;padding:18px}
+#finish .card{max-width:360px;text-align:center}
+@media(min-width:700px){#joy{width:126px;height:126px}#knob{left:39px;top:39px} .act{min-width:70px;height:66px}}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div id="hud">
+ <div class="panel"><div id="gameTitle">✨ FOUR FRIENDS: THE ADVENTURE</div><div id="mission">Mission: Explore the city together</div></div>
+ <div class="panel"><div id="location">📍 FRIENDS CITY</div><div id="stats">⭐ 0 memories · 🪙 0 coins</div></div>
+</div>
+<div id="notice"></div>
+<div id="hint">Joystick / WASD to move · go near a marker and tap INTERACT</div>
+<div id="bottom">
+ <div id="joy"><div id="knob"></div></div>
+ <div id="buttons">
+  <button class="act" id="map"><strong>🗺️</strong>MAP</button>
+  <button class="act" id="selfie"><strong>📸</strong>SELFIE</button>
+  <button class="act" id="interact"><strong>✨</strong>INTERACT</button>
+ </div>
+</div>
+<div id="modal">
+ <div class="card">
+  <div class="eyebrow">A FRIENDSHIP OPEN-WORLD GAME</div>
+  <h1>FOUR FRIENDS<br>THE ADVENTURE</h1>
+  <p class="desc">Four friends, one city and endless plans! Choose your character, explore the plaza, visit shops, grab snacks, play arcade games and collect friendship memories.</p>
+  <b>Choose your player</b>
+  <div class="grid">
+   <button class="pick on" data-name="Krishna"><span class="avatar" style="background:#2563eb">K</span>Krishna</button>
+   <button class="pick" data-name="Kritika"><span class="avatar" style="background:#db4b91">K</span>Kritika</button>
+   <button class="pick" data-name="Ritika"><span class="avatar" style="background:#7856c8">R</span>Ritika</button>
+   <button class="pick" data-name="Prashant"><span class="avatar" style="background:#27935a">P</span>Prashant</button>
+  </div>
+  <b>Today's friend plan</b>
+  <div id="missionList"><span class="chip">🛍️ Mall shopping</span><span class="chip">🍕 Food street</span><span class="chip">🎮 Arcade</span><span class="chip">🌳 Park hangout</span></div>
+  <button id="start">START ADVENTURE 🚀</button>
+  <p class="desc" style="font-size:11px;margin-bottom:0">Mobile browser prototype · Best in landscape · Internet connection required to load 3D graphics.</p>
+ </div>
+</div>
+<div id="finish"><div class="card"><div style="font-size:40px">🎉</div><h1>City explorer!</h1><p class="desc" id="finishText"></p><button id="continue" style="border:0;border-radius:12px;padding:12px 20px;background:#2563eb;color:white;font-weight:900">KEEP EXPLORING</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.querySelector('#world'),scene=new THREE.Scene();scene.background=new THREE.Color(0x91c9eb);scene.fog=new THREE.Fog(0x91c9eb,48,125);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,220);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x63805a,2.1));const sun=new THREE.DirectionalLight(0xfff4df,2.2);sun.position.set(-25,38,22);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.83});
+function block(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function label(text,x,y,z,w=7){const c=document.createElement('canvas');c.width=512;c.height=128;const q=c.getContext('2d');q.fillStyle='#10243ddd';q.fillRect(0,0,512,128);q.fillStyle='white';q.font='bold 58px Arial';q.textAlign='center';q.fillText(text,256,84);const t=new THREE.CanvasTexture(c);const s=new THREE.Mesh(new THREE.PlaneGeometry(w,1.75),new THREE.MeshBasicMaterial({map:t,transparent:true}));s.position.set(x,y,z);scene.add(s)}
+block(180,.5,180,M(0x71b66e),0,-.4,0);block(15,.08,120,M(0x485363),0,-.08,0);block(120,.08,15,M(0x485363),0,-.07,0);
+block(4,.1,120,M(0xd7d1c4),-9.5,0,0);block(4,.1,120,M(0xd7d1c4),9.5,0,0);
+for(let i=-54;i<55;i+=8){block(.18,.02,2,M(0xffd66b),0,.01,i);block(2,.02,.18,M(0xffd66b),i,.01,0)}
+function building(x,z,w,d,h,color,title){block(w,h,d,M(color),x,h/2,z);block(w+.3,.35,d+.3,M(0x34445a),x,h+.15,z);for(let yy=1.5;yy<h-1;yy+=2.2)for(let xx=-w/2+1.2;xx<w/2-.6;xx+=2.4)block(.95,1.15,.07,M(0x9bd9e8),x+xx,yy,z-d/2-.06);block(w*.83,.85,.18,M(0x142d49),x,h*.73,z-d/2-.15);label(title,x,h*.73,z-d/2-.26,w*.78)}
+building(-24,-24,17,13,11,0xe9ad61,'CITY MALL');building(24,-24,17,13,9,0xe48a82,'FOOD STREET');building(-25,25,16,13,8,0x8db6d5,'ARCADE');building(25,25,16,13,10,0xb19ad7,'MARKET');building(-50,0,12,18,13,0xe6c69e,'HOTEL');building(50,0,12,18,11,0x9cc8ae,'CAFE');
+const lake=new THREE.Mesh(new THREE.CircleGeometry(8,40),new THREE.MeshStandardMaterial({color:0x36a9d3,roughness:.2,metalness:.15}));lake.rotation.x=-Math.PI/2;lake.position.set(0,.04,-39);scene.add(lake);
+function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.33,2,10),M(0x80512f));trunk.position.set(x,1,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45,12,10),M(0x34834b));crown.position.set(x,2.5,z);crown.castShadow=true;scene.add(crown)}
+for(let x=-52;x<=52;x+=13){tree(x,-53);tree(x,53)}for(let z=-39;z<=39;z+=13){tree(-53,z);tree(53,z)}
+// benches and street lamps
+for(const z of [-32,-45]){block(3,.25,.75,M(0x98613a),12,.65,z);block(.22,.7,.22,M(0x34445a),11,.3,z);block(.22,.7,.22,M(0x34445a),13,.3,z)}
+for(let z=-45;z<=45;z+=18){block(.15,4,.15,M(0x3d4654),-11,2,z);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),new THREE.MeshBasicMaterial({color:0xffedaa}));bulb.position.set(-11,4,z);scene.add(bulb)}
+const spots=[
+{name:'City Mall',x:-24,z:-24,emoji:'🛍️',task:'You explored the City Mall! Shopping bags collected and a new outfit idea unlocked.'},
+{name:'Food Street',x:24,z:-24,emoji:'🍕',task:'Food Street stop! The gang shared snacks and earned a food memory.'},
+{name:'Arcade Zone',x:-25,z:25,emoji:'🎮',task:'Arcade challenge complete! You played games together and earned an arcade badge.'},
+{name:'Local Market',x:25,z:25,emoji:'🛒',task:'Market explored! Souvenirs collected for all four friends.'},
+{name:'Park & Lake',x:0,z:-39,emoji:'🌳',task:'Park hangout! A peaceful lake break and a group memory saved.'},
+{name:'Friends Cafe',x:50,z:0,emoji:'☕',task:'Cafe hangout! The four friends planned their next trip.'}
+];
+for(const p of spots){const ring=new THREE.Mesh(new THREE.RingGeometry(2.8,3.25,32),new THREE.MeshBasicMaterial({color:0xffd166,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.12,p.z);scene.add(ring);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.75),new THREE.MeshStandardMaterial({color:0xffd166,emissive:0x795000,roughness:.25}));orb.position.set(p.x,2.3,p.z);scene.add(orb);p.orb=orb}
+const colors={Krishna:0x2865d9,Kritika:0xe65b9d,Ritika:0x8b65d7,Prashant:0x26965c};
+function person(name,color,x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const shirt=new THREE.Mesh(new THREE.CapsuleGeometry(.46,.82,5,10),M(color));shirt.position.y=1.15;shirt.castShadow=true;g.add(shirt);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.38,18,14),M(0xc98e68));head.position.y=2.04;head.castShadow=true;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.395,16,9,0,Math.PI*2,0,Math.PI*.55),M(0x241c19));hair.position.y=2.22;g.add(hair);
+ const legs=M(0x28364a);for(const s of [-1,1]){const l=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.55,3,8),legs);l.position.set(s*.2,.34,0);g.add(l)}
+ // simple eyes and smile details
+ const eyeMat=new THREE.MeshBasicMaterial({color:0x171717});for(const s of [-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),eyeMat);e.position.set(s*.13,2.06,.34);g.add(e)}
+ const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.fillStyle='#14243b';q.fillRect(0,0,256,64);q.fillStyle='white';q.font='bold 34px Arial';q.textAlign='center';q.fillText(name,128,44);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sprite.scale.set(2.15,.54,1);sprite.position.y=2.8;g.add(sprite);
+ return g}
+const friends={};const names=['Krishna','Kritika','Ritika','Prashant'];const startPos=[[-1,3],[1,3],[-3,4],[3,4]];names.forEach((n,i)=>friends[n]=person(n,colors[n],...startPos[i]));
+let selected='Krishna',player=friends[selected],started=false,heading=0,elapsed=0,coins=0;const done=new Set();
+const notice=document.querySelector('#notice');let noticeTimer;function say(t){notice.textContent=t;notice.style.opacity=1;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>notice.style.opacity=0,2800)}
+function updateHud(){document.querySelector('#stats').textContent='⭐ '+done.size+' memories · 🪙 '+coins+' coins';document.querySelector('#mission').textContent=done.size===spots.length?'Mission: All city spots explored!':'Mission: Explore '+(spots.length-done.size)+' more places'}
+function nearby(){let best=null,dist=1e9;for(const p of spots){const d=Math.hypot(player.position.x-p.x,player.position.z-p.z);if(d<dist){dist=d;best=p}}return dist<6?best:null}
+function interact(){const p=nearby();if(!p){say('Move closer to a glowing golden marker first.');return}if(done.has(p.name)){say('You already made a memory here. Explore another place!');return}done.add(p.name);coins+=20;updateHud();say(p.emoji+' '+p.task+' +20 coins');if(done.size===spots.length){document.querySelector('#finishText').textContent='Amazing! '+selected+' and the whole gang explored every place in Friends City and collected '+coins+' coins.';document.querySelector('#finish').style.display='flex'}}
+document.querySelector('#interact').onclick=interact;
+document.querySelector('#selfie').onclick=()=>say('📸 Group selfie clicked! Krishna, Kritika, Ritika and Prashant — friendship memory saved.');
+document.querySelector('#map').onclick=()=>say('🗺️ City map: Mall (north-west) · Food Street (north-east) · Arcade (south-west) · Market (south-east) · Park (north) · Cafe (east).');
+document.querySelector('#continue').onclick=()=>document.querySelector('#finish').style.display='none';
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{document.querySelectorAll('.pick').forEach(x=>x.classList.remove('on'));b.classList.add('on');selected=b.dataset.name});
+document.querySelector('#start').onclick=()=>{player=friends[selected];document.querySelector('#modal').style.display='none';started=true;camera.position.set(player.position.x,8,player.position.z+12);say('Welcome '+selected+'! Your friends are right beside you. Find a golden marker!')};
+let move={x:0,y:0},joyId=null;const joy=document.querySelector('#joy'),knob=document.querySelector('#knob');
+function joyMove(e){const r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy),k=len>max?max/len:1;move.x=dx*k/max;move.y=dy*k/max;knob.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});function joyEnd(){joyId=null;move={x:0,y:0};knob.style.transform='translate(0,0)'}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function animate(){requestAnimationFrame(animate);const dt=.016;elapsed+=dt;if(started){let ix=move.x+(keys.d?1:0)-(keys.a?1:0),iy=move.y+(keys.s?1:0)-(keys.w?1:0),mag=Math.hypot(ix,iy);if(mag>1){ix/=mag;iy/=mag;mag=1}
+ if(mag>.08){heading=Math.atan2(ix,iy);player.rotation.y=heading;player.position.x+=ix*.13;player.position.z+=iy*.13;player.position.x=THREE.MathUtils.clamp(player.position.x,-62,62);player.position.z=THREE.MathUtils.clamp(player.position.z,-62,62)}
+ // companions follow the selected player
+ names.filter(n=>n!==selected).forEach((n,i)=>{const f=friends[n],a=heading+Math.PI+(i-1)*.7,tx=player.position.x+Math.sin(a)*2.5,tz=player.position.z+Math.cos(a)*2.5;f.position.x+=(tx-f.position.x)*.035;f.position.z+=(tz-f.position.z)*.035;f.rotation.y=Math.atan2(player.position.x-f.position.x,player.position.z-f.position.z)});
+ camera.position.lerp(new THREE.Vector3(player.position.x+Math.sin(heading)*.25,7.5,player.position.z+11),.085);camera.lookAt(player.position.x,1,player.position.z);
+ const p=nearby();document.querySelector('#location').textContent=p?'📍 '+p.name.toUpperCase():'📍 FRIENDS CITY';
+ }
+ spots.forEach(p=>{p.orb.position.y=2.2+Math.sin(elapsed*2+p.x)*.25;p.orb.rotation.y+=.012});renderer.render(scene,camera)}
+camera.position.set(0,8,14);camera.lookAt(0,0,0);animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
